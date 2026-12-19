@@ -16,7 +16,10 @@
 // advertises is one the others can reach. A data write and an import slot change, no game code.
 //
 // steam_api.dll (Steamworks SDK, flat API) is loaded from the game folder at run time; the game runs
-// as its own app 297860, which has Steam lobbies and the relay network.
+// as its own app 297860, which has Steam lobbies and the relay network. SDK 1.59 to 1.65 fit: their
+// interface accessors differ only in ISteamFriends (017 up to 1.61, 018 from 1.62) and ISteamUtils
+// (010 up to 1.64, 011 in 1.65), and every function and structure used here is the same in all of them
+// (compared in the SDK headers). SteamAPI_InitFlat is new in 1.59.
 //
 // With DLC tracks registered online ([DLC] TracksOnline=1), or DLC cars the game lists online (UnlockAll=1 with a car
 // pack), only players with the same DLC tracks and cars see each other's LAN games (the DLC check below
@@ -262,6 +265,16 @@ template <class T> static bool Load(HMODULE dll, T& fn, const char* name)
     return fn != NULL;
 }
 
+// an interface accessor whose version differs between the SDKs that fit (newer name first); 'taken' = the one found
+template <class T> static bool LoadAny(HMODULE dll, T& fn, const char* newer, const char* older, const char*& taken)
+{
+    taken = newer;
+    fn = (T)GetProcAddress(dll, newer);
+    if (!fn) fn = (T)GetProcAddress(dll, taken = older);
+    if (!fn) Log("online: steam_api.dll has neither %s nor %s", newer, older);
+    return fn != NULL;
+}
+
 static bool LoadSteam()
 {
     char path[MAX_PATH];
@@ -273,8 +286,10 @@ static bool LoadSteam()
         Log("online: %s not found (error %lu), SteamLAN off", path, GetLastError());
         return false;
     }
+    const char *utilsName, *friendsName;
     bool ok = Load(dll, S.InitFlat, "SteamAPI_InitFlat") & Load(dll, S.RunCallbacks, "SteamAPI_RunCallbacks") &
-              Load(dll, S.User, "SteamAPI_SteamUser_v023") & Load(dll, S.Utils, "SteamAPI_SteamUtils_v010") &
+              Load(dll, S.User, "SteamAPI_SteamUser_v023") &
+              LoadAny(dll, S.Utils, "SteamAPI_SteamUtils_v011", "SteamAPI_SteamUtils_v010", utilsName) &
               Load(dll, S.Matchmaking, "SteamAPI_SteamMatchmaking_v009") &
               Load(dll, S.Messages, "SteamAPI_SteamNetworkingMessages_SteamAPI_v002") &
               Load(dll, S.NetUtils, "SteamAPI_SteamNetworkingUtils_SteamAPI_v004") &
@@ -305,14 +320,15 @@ static bool LoadSteam()
               Load(dll, S.SetMemberData, "SteamAPI_ISteamMatchmaking_SetLobbyMemberData") &
               Load(dll, S.GetMemberData, "SteamAPI_ISteamMatchmaking_GetLobbyMemberData") &
               Load(dll, S.SetJoinable, "SteamAPI_ISteamMatchmaking_SetLobbyJoinable") &
-              Load(dll, S.Friends, "SteamAPI_SteamFriends_v018") &
+              LoadAny(dll, S.Friends, "SteamAPI_SteamFriends_v018", "SteamAPI_SteamFriends_v017", friendsName) &
               Load(dll, S.SetRichPresence, "SteamAPI_ISteamFriends_SetRichPresence") &
               Load(dll, S.InviteDialog, "SteamAPI_ISteamFriends_ActivateGameOverlayInviteDialog") &
               Load(dll, S.RegisterCallback, "SteamAPI_RegisterCallback");
     if (!ok) {
-        Log("online: this steam_api.dll is too old (needs SteamNetworkingMessages002), SteamLAN off");
+        Log("online: this steam_api.dll does not fit (the 32 bit one of Steamworks SDK 1.59 to 1.65 does), SteamLAN off");
         return false;
     }
+    Log("online: steam_api.dll fits (%s, %s)", utilsName + 9, friendsName + 9);
     S.FriendCount = (int(__cdecl*)(void*, int))GetProcAddress(dll, "SteamAPI_ISteamFriends_GetFriendCount");
     S.FriendByIndex = (uint64_t(__cdecl*)(void*, int, int))GetProcAddress(dll, "SteamAPI_ISteamFriends_GetFriendByIndex");
     S.FriendGamePlayed = (bool(__cdecl*)(void*, uint64_t, void*))GetProcAddress(dll, "SteamAPI_ISteamFriends_GetFriendGamePlayed");
@@ -1749,6 +1765,8 @@ void OnlineFrame()
 // A few lines at the top left for some seconds (lobby joined, players coming and going, a LAN session
 // starting, other rules or versions), drawn with ID3DXFont from d3dx9_42.dll, which the game loads,
 // before the frame is presented. Only on the back buffer; the viewport is put back afterwards.
+// In a race (also its crash and takedown cameras, not the pause menu) only its notes and warnings (another
+// version, other settings or DLC) are drawn, and none while the HUD key has the HUD off (#41).
 
 void OnlinePresent(IDirect3DDevice9* dev)
 {
@@ -1762,15 +1780,20 @@ void OnlinePresent(IDirect3DDevice9* dev)
     memcpy(lines, s_bannerLines, sizeof(lines));
     LeaveCriticalSection(&s_showLock);
     if (!count || (int)(GetTickCount() - until) >= 0) return;
+    bool race = RaceRunning() || RaceSceneRunning();
+    if (race && HudKeyHidden()) return;
     const char* text[4];
     D3DCOLOR colors[4];
+    int shown = 0;
     for (int i = 0; i < count; i++) {
-        text[i] = lines[i];
-        colors[i] = i == 0 ? D3DCOLOR_ARGB(255, 255, 120, 20)
-                    : !strncmp(lines[i], "WARNING", 7) ? D3DCOLOR_ARGB(255, 255, 85, 75)
-                                                         : D3DCOLOR_ARGB(255, 235, 235, 238);
+        if (race && strncmp(lines[i], "WARNING", 7) && strncmp(lines[i], "Note", 4)) continue;
+        text[shown] = lines[i];
+        colors[shown] = i == 0 ? D3DCOLOR_ARGB(255, 255, 120, 20)
+                        : !strncmp(lines[i], "WARNING", 7) ? D3DCOLOR_ARGB(255, 255, 85, 75)
+                                                             : D3DCOLOR_ARGB(255, 235, 235, 238);
+        shown++;
     }
-    OverlayDraw(dev, text, colors, count, OVERLAY_TOP_LEFT, 1.0f);
+    if (shown) OverlayDraw(dev, text, colors, shown, OVERLAY_TOP_LEFT, 1.0f);
 }
 
 // Steam: a friend's "Join game" while the game runs (GameLobbyJoinRequested_t, 333). The layout of

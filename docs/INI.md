@@ -74,7 +74,7 @@ The file is split into sections. INIs from older versions with everything under 
 | `PhotoModeKey` | 0x46 | Virtual key code (F). Keys the game uses itself (Esc, P, Enter, arrows) do not work, nor do the photo mode's own controls (W A S D, I J K L, Q E, U O, Shift, Ctrl, the zoom keys). |
 | `CameraShake` | 1.0 | How much the race cameras (chase and bumper) shake on bumps and hits, against motion sickness: below 1.0 their rotation is smoothed (a low pass up to 0.12 s at 0.0), so quick shaking is filtered and turns follow a little later. |
 | `ExplosionShakeOff` | 0 | 1 = no camera shake from explosions, collapsing buildings and power plays nearby (the game's own switch for it). |
-| `HudKey` | 0 | Virtual key code that switches the HUD off and on during a race (0x48 = H). 0 = no key. |
+| `HudKey` | 0 | Virtual key code that switches the HUD off and on during a race (0x48 = H); with `SteamLAN=1` also the online banner's notes and warnings, the only lines it shows in a race. 0 = no key. |
 
 **[Gameplay]**
 
@@ -127,7 +127,7 @@ The file is split into sections. INIs from older versions with everything under 
 
 | Key | Default | Meaning |
 |---|---|---|
-| `SteamLAN` | 0 | The game's LAN mode with the players of a Steam lobby instead of the local network, through Steam (no ports to open). Needs `steam_api.dll` from the Steamworks SDK next to the game and the game started through Steam. Steam friends join through "Join game". In a LAN game the settings of its host (the player who created it) for boost, handbrake, power bar fill, AI boost and respot time (`WreckTime`) apply to everybody, with each player's own buttons and keys. |
+| `SteamLAN` | 0 | The game's LAN mode with the players of a Steam lobby instead of the local network, through Steam (no ports to open). Needs `steam_api.dll` (32 bit) from Steamworks SDK 1.59 to 1.65 next to the game and the game started through Steam. Steam friends join through "Join game". In a LAN game the settings of its host (the player who created it) for boost, handbrake, power bar fill, AI boost and respot time (`WreckTime`) apply to everybody, with each player's own buttons and keys. |
 | `FriendsOnly` | 0 | 1 = the lobby is open to your Steam friends only and not listed for anybody else; when a friend is already in one, you join theirs. `LobbyName` is not used then. |
 | `LobbyName` | (empty) | Players with the same name meet in one lobby (letters, digits, `-` and `_`; Steam friends of a member can still join through "Join game"); empty = the public lobby. The name shows in your Steam status. |
 

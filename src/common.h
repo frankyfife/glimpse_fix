@@ -253,6 +253,7 @@ extern float g_photoBloom, g_photoExposure, g_photoDof, g_photoFocus;
 void BoostTick();        // per input frame: boost on X or BoostKey, power bar fill on LS+RS or PowerBarFillKey
 void RacePad(int slot, XINPUT_GAMEPAD* pad);  // the pad as the game sees it in a race: boost/handbrake buttons, Y on D-pad down
 bool RaceRunning();      // camera.cpp: a race camera ran in the last half second (in a race, not paused)
+bool HudKeyHidden();     // camera.cpp: the HUD key has switched the HUD off
 float BoostBlurScale();  // motion blur multiplier while boosting (1 = none)
 
 // ultrawide.cpp (UltrawideFix=2)
