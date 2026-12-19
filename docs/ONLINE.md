@@ -9,9 +9,10 @@ every PC involved.**
 > **Important: online play needs one file that is NOT in the download.** Copying the fix is not
 > enough: put `steam_api.dll` (32 bit) next to `SplitSecond.exe` yourself. It comes with Valve's
 > Steamworks SDK (free download after signing in at partner.steamgames.com), file
-> `sdk/redistributable_bin/steam_api.dll` (not the 64 bit `steam_api64.dll`). Without it the game runs
-> as before, but online play stays off, and with `SteamLAN=1` and `Log=1` the log says that
-> `steam_api.dll` was not found. With `SteamLAN=0` the file is not looked for at all.
+> `sdk/redistributable_bin/steam_api.dll` (not the 64 bit `steam_api64.dll`), of **SDK 1.59 to 1.65**
+> (since glimpse_fix 2.3.3; before only 1.62 to 1.64). An older one, or one taken from another game, does not fit.
+> Without a fitting one the game runs as before, but online play stays off, and with `SteamLAN=1` and
+> `Log=1` the log says why. With `SteamLAN=0` the file is not looked for at all.
 
 **What you need**
 
@@ -40,6 +41,8 @@ within 15 seconds. A full lobby (8 players) makes the next player open a second 
   runs a glimpse_fix that takes it. A guest uses its own buttons and keys for them, also when it has them off itself; when
   the boost or handbrake button is Y, the game's camera change moves to D-pad down.
 * A banner at the top left shows the lobby, the players (2/8), the game mode and whose rules apply.
+  In a race it shows only its notes and warnings (another version, other settings or DLC), and none
+  while the HUD key (`HudKey`) has the HUD off.
   The photo mode is a free camera there; the race goes on. The lobby name and the mode are also in
   your Steam status, which your friends can see in your game info.
 
