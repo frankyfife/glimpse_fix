@@ -7,7 +7,9 @@ that adds what the port never had, with a settings program instead of hand-editi
 > DVD version and packs that replace the exe are not supported ([why](#copy-protection)). Supported
 > language builds: [technical notes](docs/TECHNICAL.md#supported-executables).
 
-> **New in 2.3.2** ([release](https://github.com/frankyfife/glimpse_fix/releases/tag/v2.3.2)): other programs'
+> **New in 2.3.3** ([release](https://github.com/frankyfife/glimpse_fix/releases/tag/v2.3.3)): fixes only, above all
+> for starts on which the game ran at 30 fps without HDR and SMAA.
+> **2.3.2** ([release](https://github.com/frankyfife/glimpse_fix/releases/tag/v2.3.2)): other programs'
 > shortcuts keep working while the game runs, personal bests for changed laps and pickup-free Deadline, the crash
 > and takedown slow motion at its 30 fps speed as an option, and (experimental) the slipstream streaks and vehicle
 > effects that stay on the car. **2.3.0** ([release](https://github.com/frankyfife/glimpse_fix/releases/tag/v2.3.0))
@@ -161,7 +163,7 @@ Bug reports: `Log=1` (settings program, *Debug*), then attach `SplitSecondPad.lo
   placement, bank fix), the lap choice, the quicker finish card, the sharp HUD, the texture load
   stutter fix, the Power Play flanger, the season fix with everything unlocked, the DLC personal bests,
   the vehicle effects and slipstream streaks, the slow motion at 60 fps, the keyboard hook fix, the bests
-  for changed rules, and very thorough beta tests and reviews.
+  for changed rules, the steadier 60 fps pacing, and very thorough beta tests and reviews.
 * JOHN30011887 and C3S4RM3W: reports and requests that led to the season fix, split screen detail
   and the lap choice in split screen and online; C3S4RM3W also tracked down and tested the DLC on
   Proton / Steam Deck.
