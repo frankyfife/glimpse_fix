@@ -515,6 +515,9 @@ static bool InRace()
 
 bool RaceRunning() { return InRace(); }
 
+// the HUD key has switched the HUD off
+bool HudKeyHidden() { return s_hudHidden; }
+
 // without both race camera hooks RaceRunning cannot see a race
 bool RaceCameraHooked() { return s_raceHooked; }
 
